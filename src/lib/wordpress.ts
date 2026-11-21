@@ -16,6 +16,8 @@ export type BlogPost = {
   /** Full post body HTML, as written in the WordPress editor. */
   content: string;
   featuredImage: { url: string; alt: string } | null;
+  /** The post's live URL on WordPress — used to embed it directly via iframe. */
+  link: string;
 };
 
 const SITE_URL = process.env.WORDPRESS_SITE_URL;
@@ -31,6 +33,7 @@ type WpPost = {
   id: number;
   slug: string;
   date: string;
+  link: string;
   title: WpRenderedField;
   excerpt: WpRenderedField;
   content: WpRenderedField;
@@ -45,6 +48,7 @@ function toBlogPost(post: WpPost): BlogPost {
     id: post.id,
     slug: post.slug,
     date: post.date,
+    link: post.link,
     title: post.title.rendered,
     excerpt: post.excerpt.rendered,
     content: post.content.rendered,
