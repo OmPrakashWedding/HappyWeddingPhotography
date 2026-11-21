@@ -16,7 +16,7 @@ export default async function BlogPage() {
   const posts = await getBlogPosts();
 
   return (
-    <div className="px-6 md:px-16 py-24 md:py-32">
+    <div className="bg-cream-1 min-h-screen px-6 md:px-16 py-24 md:py-32">
       <div className="text-center">
         <div className="text-xs tracking-[0.22em] uppercase text-gold-dark">The Journal</div>
         <h1 className="font-serif text-3xl md:text-5xl mt-3.5">Blog</h1>

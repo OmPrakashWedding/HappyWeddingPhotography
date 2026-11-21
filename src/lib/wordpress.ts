@@ -99,4 +99,66 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> 
   }
 }
 
+export type BlogPostSeo = {
+  title: string | null;
+  description: string | null;
+  canonical: string | null;
+  ogImage: string | null;
+};
+
+function decodeHtmlEntities(text: string): string {
+  return text
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
+function extractMetaContent(headTags: string[], match: { name?: string; property?: string }): string | null {
+  for (const tag of headTags) {
+    const key = match.name ? "name" : "property";
+    const value = match.name ?? match.property;
+    const re = new RegExp(`${key}=["']${value}["']`, "i");
+    if (re.test(tag)) {
+      const content = tag.match(/content=["']([^"']*)["']/i)?.[1];
+      if (content) return decodeHtmlEntities(content);
+    }
+  }
+  return null;
+}
+
+/**
+ * Reads the SEO meta the client's WordPress SEO plugin (Rank Math, Yoast,
+ * etc.) actually renders into <head> on the live post — title, description,
+ * canonical, OG image. The REST API doesn't expose these unless the plugin's
+ * own REST integration is turned on, so this fetches the live, public post
+ * HTML instead: it works regardless of plugin or plugin settings, since it's
+ * reading exactly what a browser (or Google) would see.
+ */
+export async function getBlogPostSeo(link: string): Promise<BlogPostSeo | null> {
+  try {
+    const res = await fetch(link, { next: { revalidate: 300 } });
+    if (!res.ok) return null;
+
+    const html = await res.text();
+    const headEnd = html.indexOf("</head>");
+    const head = headEnd !== -1 ? html.slice(0, headEnd) : html;
+    const metaTags = head.match(/<meta\s+[^>]*>/gi) ?? [];
+
+    const title = head.match(/<title>([^<]*)<\/title>/i)?.[1] ?? null;
+    const canonical = head.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']*)["']/i)?.[1] ?? null;
+
+    return {
+      title: title ? decodeHtmlEntities(title) : null,
+      description: extractMetaContent(metaTags, { name: "description" }),
+      canonical,
+      ogImage: extractMetaContent(metaTags, { property: "og:image" }),
+    };
+  } catch (err) {
+    console.error("WordPress SEO fetch threw:", err);
+    return null;
+  }
+}
+
 export const isWordpressConfigured = Boolean(SITE_URL);

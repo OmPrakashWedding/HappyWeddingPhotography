@@ -41,3 +41,193 @@ a {
 a:hover {
   color: var(--ink);
 }
+
+/**
+ * Styles raw Gutenberg block HTML (src/lib/wordpress.ts post.content) so a
+ * client-written WordPress post reads as part of this site's own design,
+ * not a foreign WP theme dropped on the page. Tailwind's preflight strips
+ * all default heading/table/list styling, so every WordPress block class
+ * actually used by the client's posts needs an explicit rule here — there
+ * is no generic "prose" fallback in this project (@tailwindcss/typography
+ * isn't installed), so an unstyled block class silently renders as plain
+ * bare text/table with zero site styling.
+ */
+.wp-content {
+  font-family: var(--font-sans);
+  color: var(--ink-soft);
+  font-weight: 300;
+}
+
+.wp-content > * + * {
+  margin-top: 1.25rem;
+}
+
+.wp-content p,
+.wp-content .wp-block-paragraph,
+.wp-content li {
+  line-height: 1.75;
+}
+
+.wp-content h2,
+.wp-content .wp-block-heading:is(h2) {
+  font-family: var(--font-serif);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 1.5rem;
+  margin-top: 2.5rem;
+  margin-bottom: 0.25rem;
+}
+.wp-content h3,
+.wp-content .wp-block-heading:is(h3) {
+  font-family: var(--font-serif);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  margin-bottom: 0.25rem;
+}
+@media (min-width: 768px) {
+  .wp-content h2,
+  .wp-content .wp-block-heading:is(h2) {
+    font-size: 1.875rem;
+  }
+  .wp-content h3,
+  .wp-content .wp-block-heading:is(h3) {
+    font-size: 1.5rem;
+  }
+}
+
+.wp-content ul,
+.wp-content ol {
+  padding-left: 1.25rem;
+}
+.wp-content ul {
+  list-style: disc;
+}
+.wp-content ul ul {
+  list-style: circle;
+  margin-top: 0.5rem;
+}
+.wp-content ol {
+  list-style: decimal;
+}
+.wp-content li {
+  margin-top: 0.4rem;
+}
+.wp-content li::marker {
+  color: var(--gold);
+}
+
+.wp-content a {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 2px;
+}
+.wp-content a:hover {
+  text-decoration-color: var(--gold-dark);
+}
+
+.wp-content figure {
+  margin: 0;
+}
+.wp-content img {
+  border-radius: 0.5rem;
+  width: 100%;
+  height: auto;
+}
+.wp-content figcaption {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+.wp-content hr,
+.wp-content .wp-block-separator {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 2.5rem 0;
+}
+
+.wp-content blockquote {
+  border-left: 3px solid var(--gold);
+  padding-left: 1.25rem;
+  font-style: italic;
+  color: var(--ink);
+}
+
+/* Gutenberg wraps tables in <figure class="wp-block-table">; scroll on
+   mobile rather than overflowing the column. */
+.wp-content .wp-block-table {
+  overflow-x: auto;
+}
+.wp-content table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.wp-content th,
+.wp-content td {
+  border: 1px solid var(--line);
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+}
+.wp-content thead th {
+  background: var(--cream-3);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+.wp-content tbody tr:nth-child(even) {
+  background: var(--card);
+}
+
+/* Rank Math's "Table of Contents" block — styled as the same soft card
+   used for info boxes elsewhere on the site, with its own nested list
+   reset so it doesn't inherit the giant-first-level disc bullets above. */
+.wp-content .wp-block-rank-math-toc-block {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 1.5rem 1.75rem;
+}
+.wp-content .wp-block-rank-math-toc-block h2 {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  margin: 0 0 0.75rem;
+}
+.wp-content .wp-block-rank-math-toc-block ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.wp-content .wp-block-rank-math-toc-block ul ul {
+  padding-left: 1.1rem;
+  margin-top: 0.3rem;
+}
+.wp-content .wp-block-rank-math-toc-block li {
+  margin-top: 0.5rem;
+}
+.wp-content .wp-block-rank-math-toc-block a {
+  text-decoration: none;
+}
+.wp-content .wp-block-rank-math-toc-block a:hover {
+  text-decoration: underline;
+}
+
+/* Gutenberg "has-background" groups ship their own inline background-color
+   — override it so a client-picked WP editor color can't clash with this
+   site's cream/gold palette. */
+.wp-content [class*="has-background"] {
+  background-color: var(--cream-3) !important;
+  color: var(--ink) !important;
+  border-radius: 0.5rem;
+  padding: 1.25rem 1.5rem;
+}
