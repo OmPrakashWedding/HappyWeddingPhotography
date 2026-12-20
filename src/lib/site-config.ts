@@ -6,6 +6,7 @@ export const siteConfig = {
   name: "Happy Wedding Photography",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://happyweddingphotography.com",
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "+91 98103 49614",
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "919810349614",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "happyweddingds@gmail.com",
   address: process.env.NEXT_PUBLIC_CONTACT_ADDRESS ?? "A-64, Pocket A, Sarita Vihar, New Delhi, Delhi 110076",
   instagramHandle: process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE ?? "happy_wedding_photography",

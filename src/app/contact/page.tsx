@@ -2,15 +2,32 @@
 
 import { FormEvent, useState } from "react";
 import { siteConfig } from "@/lib/site-config";
-import { supabase, isSupabaseConfigured } from "@/lib/supabaseClient";
 
-type Status = "idle" | "submitting" | "success" | "error" | "not_configured";
+type Status = "idle" | "success";
+
+function buildWhatsappMessage(data: FormData): string {
+  const lines = [
+    "Hi! I'd like to enquire about booking Happy Wedding Photography.",
+    "",
+    `Name: ${data.get("name")}`,
+    `Phone: ${data.get("phone")}`,
+    `Email: ${data.get("email")}`,
+    `Event Type: ${data.get("event_type")}`,
+  ];
+
+  const eventDate = data.get("event_date");
+  if (eventDate) lines.push(`Event Date: ${eventDate}`);
+
+  const message = data.get("message");
+  if (message) lines.push(`Message: ${message}`);
+
+  return lines.join("\n");
+}
 
 export default function ContactPage() {
   const [status, setStatus] = useState<Status>("idle");
-  const [errorMessage, setErrorMessage] = useState("");
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
@@ -22,27 +39,8 @@ export default function ContactPage() {
       return;
     }
 
-    if (!isSupabaseConfigured || !supabase) {
-      setStatus("not_configured");
-      return;
-    }
-
-    setStatus("submitting");
-    const { error } = await supabase.from("leads").insert({
-      name: data.get("name"),
-      phone: data.get("phone"),
-      email: data.get("email"),
-      event_type: data.get("event_type"),
-      event_date: data.get("event_date") || null,
-      message: data.get("message"),
-      source: "website",
-    });
-
-    if (error) {
-      setErrorMessage(error.message);
-      setStatus("error");
-      return;
-    }
+    const text = encodeURIComponent(buildWhatsappMessage(data));
+    window.open(`https://wa.me/${siteConfig.whatsappNumber}?text=${text}`, "_blank", "noopener,noreferrer");
 
     setStatus("success");
     form.reset();
@@ -90,7 +88,8 @@ export default function ContactPage() {
             <div className="text-center py-10">
               <h2 className="font-serif text-2xl mb-2">Thank you!</h2>
               <p className="text-sm text-ink-soft">
-                We&apos;ve received your enquiry and will get back to you within 24 hours.
+                We&apos;ve opened WhatsApp with your enquiry — just hit send there and we&apos;ll
+                get back to you within 24 hours.
               </p>
             </div>
           ) : (
@@ -141,24 +140,11 @@ export default function ContactPage() {
                 />
               </div>
 
-              {status === "not_configured" && (
-                <p className="text-xs text-ink-soft bg-cream-3 border border-line rounded px-4 py-3">
-                  Online booking isn&apos;t connected yet — please call {siteConfig.phone} or email{" "}
-                  {siteConfig.email} directly for now.
-                </p>
-              )}
-              {status === "error" && (
-                <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded px-4 py-3">
-                  Something went wrong: {errorMessage}. Please call or email us directly.
-                </p>
-              )}
-
               <button
                 type="submit"
-                disabled={status === "submitting"}
-                className="bg-gold hover:bg-gold-dark text-white py-4 rounded-full text-sm tracking-widest uppercase transition-colors disabled:opacity-60"
+                className="bg-gold hover:bg-gold-dark text-white py-4 rounded-full text-sm tracking-widest uppercase transition-colors"
               >
-                {status === "submitting" ? "Sending…" : "Send Enquiry"}
+                Book Now on WhatsApp
               </button>
             </form>
           )}
