@@ -17,9 +17,30 @@ const nextConfig: NextConfig = {
     // set — next/image needs this host allow-listed to optimize it.
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
-      // WordPress blog featured images (src/lib/wordpress.ts).
+      // WordPress blog featured images (src/lib/wordpress.ts). WordPress's
+      // own configured site URL (not WORDPRESS_SITE_URL, which may point at
+      // the "origin" subdomain) is what it stamps into media URLs, so this
+      // stays the main domain even after the domain points here.
       { protocol: "https", hostname: "happyweddingphotography.com" },
     ],
+  },
+
+  // Once happyweddingphotography.com's DNS points at this Vercel project,
+  // these paths transparently proxy through to the WordPress install at
+  // origin.happyweddingphotography.com (same files, different hostname —
+  // see Hostinger subdomain setup) so the client keeps writing posts at the
+  // exact URL she always has: happyweddingphotography.com/wp-admin.
+  async rewrites() {
+    const wpOrigin = "https://origin.happyweddingphotography.com";
+    return [
+      { source: "/wp-admin", destination: `${wpOrigin}/wp-admin` },
+      { source: "/wp-admin/:path*", destination: `${wpOrigin}/wp-admin/:path*` },
+      { source: "/wp-login.php", destination: `${wpOrigin}/wp-login.php` },
+      { source: "/wp-content/:path*", destination: `${wpOrigin}/wp-content/:path*` },
+      { source: "/wp-includes/:path*", destination: `${wpOrigin}/wp-includes/:path*` },
+      { source: "/wp-json/:path*", destination: `${wpOrigin}/wp-json/:path*` },
+      { source: "/xmlrpc.php", destination: `${wpOrigin}/xmlrpc.php` },
+    ];
   },
 };
 

@@ -106,6 +106,28 @@ export type BlogPostSeo = {
   ogImage: string | null;
 };
 
+/**
+ * WordPress always reports `post.link` using its own configured site URL
+ * (the main domain), regardless of which host we queried the REST API
+ * through. Once the main domain's DNS points at this Next.js app instead of
+ * WordPress, fetching that link directly would hit this app, not WordPress.
+ * This swaps in WORDPRESS_SITE_URL's host — the stable address WordPress
+ * actually lives at — before fetching, so SEO scraping keeps working
+ * regardless of where the main domain's DNS points.
+ */
+function toReachableWpUrl(link: string): string {
+  if (!SITE_URL) return link;
+  try {
+    const url = new URL(link);
+    const origin = new URL(SITE_URL);
+    url.protocol = origin.protocol;
+    url.host = origin.host;
+    return url.toString();
+  } catch {
+    return link;
+  }
+}
+
 function decodeHtmlEntities(text: string): string {
   return text
     .replace(/&amp;/g, "&")
@@ -138,7 +160,7 @@ function extractMetaContent(headTags: string[], match: { name?: string; property
  */
 export async function getBlogPostSeo(link: string): Promise<BlogPostSeo | null> {
   try {
-    const res = await fetch(link, { next: { revalidate: 300 } });
+    const res = await fetch(toReachableWpUrl(link), { next: { revalidate: 300 } });
     if (!res.ok) return null;
 
     const html = await res.text();
