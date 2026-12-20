@@ -25,10 +25,27 @@ const alexBrush = Alex_Brush({
   weight: "400",
 });
 
+const title = `${siteConfig.name} | Wedding Photography, Videography & Films`;
+const description =
+  "Wedding and event photography, videography and cinematic films — timeless stories, beautifully told.";
+
 export const metadata: Metadata = {
-  title: `${siteConfig.name} | Wedding Photography, Videography & Films`,
-  description:
-    "Wedding and event photography, videography and cinematic films — timeless stories, beautifully told.",
+  metadataBase: new URL(siteConfig.url),
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    url: siteConfig.url,
+    siteName: siteConfig.name,
+    images: [{ url: "/images/logo.jpg", width: 150, height: 150 }],
+  },
+  twitter: {
+    card: "summary",
+    title,
+    description,
+    images: ["/images/logo.jpg"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
