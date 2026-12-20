@@ -15,7 +15,11 @@ const nextConfig: NextConfig = {
     // Photos are served via Cloudinary's fetch delivery (see
     // src/lib/googleDrive.ts) when NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME is
     // set — next/image needs this host allow-listed to optimize it.
-    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "res.cloudinary.com" },
+      // WordPress blog featured images (src/lib/wordpress.ts).
+      { protocol: "https", hostname: "happyweddingphotography.com" },
+    ],
   },
 };
 
